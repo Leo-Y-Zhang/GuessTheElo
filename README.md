@@ -6,6 +6,11 @@ every game, so you can see whether you read a game better than it does.
 
 **Play it: <https://leo-y-zhang.github.io/GuessTheElo/>**
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/guesstheelo-dark.webp">
+  <img alt="The Guess the Elo start screen with the daily game set and endless practice" src="docs/media/guesstheelo-light.webp" width="100%">
+</picture>
+
 ## What it does
 
 - **Real games, real clocks.** 1,302 rated blitz, rapid and classical games from October 2026,
