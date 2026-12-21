@@ -15,8 +15,9 @@ every game, so you can see whether you read a game better than it does.
 
 - **Real games, real clocks.** 1,302 rated blitz, rapid and classical games from October 2026,
   replayed with each player's clock and the time spent on every move. Names are never shown.
-- **Even spread.** About 60 games for every 100-point band of average rating from 600 to 2,900,
-  so the middle is no safer a guess than the edges.
+- **Even spread.** 60 games for every 100-point band of average rating from 600 to 2,700, so the
+  middle is no safer a guess than the edges, then 34 and 8 in the two bands up to 2,900, where
+  fewer games exist.
 - **Three assist levels.** Blind (board and moves only), Standard (adds clocks, time control and
   think times) and Assisted (adds an evaluation bar and inaccuracy, mistake and blunder marks).
 - **A daily five.** The same five games for everyone each day, up to 5,000 points, plus endless

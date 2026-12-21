@@ -32,6 +32,12 @@ test('scoring: bullseye inside 25 points, zero beyond 525', () => {
   assert.equal(ENGINE.score(2000), 0);
 });
 
+test('the page never reads arguments.callee, which throws in strict mode', () => {
+  // The replay pace control did, so a click changed the pace but not the control.
+  assert.ok(src.includes("'use strict'"));
+  assert.ok(!src.includes('arguments.callee'));
+});
+
 test('every game carries the fields the page reads', () => {
   for (const g of data.games) {
     const plies = g.uci.split(' ').length;
