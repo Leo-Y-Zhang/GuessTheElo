@@ -722,8 +722,7 @@ function buildGameChrome() {
   const base = R.base % 60 === 0 ? R.base / 60 : +(R.base / 60).toFixed(1);
   $('rh-r').textContent = lvl === 'blind' && !R.review ? '' : `${CLS[R.game.cls]} ${base}+${R.inc}`;
   $('evalbar').hidden = lvl !== 'assisted';
-  const paces = Object.entries(PACES).filter(([k]) => !(lvl === 'blind' && k === 'real'));
-  seg($('pace-seg'), paces, store.settings.pace, k => { store.settings.pace = k; save(); seg($('pace-seg'), paces, k, arguments.callee); });
+  paceSeg();
   $('scrub').max = R.n; $('scrub').value = 0;
   buildBars();
 }
