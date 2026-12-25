@@ -1,11 +1,14 @@
 """Build the standalone page: src/app.html -> index.html.
 
 Inlines the cburnett piece SVGs as data URIs (no extra requests), moves the
-head-only tags into <head>, and wraps everything in a complete HTML document.
+head-only tags into <head>, and wraps everything in a complete HTML document with
+a content security policy: the page may load only its own files.
 Run from the repository root:  python tools/build.py
 """
 import base64
+import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +40,18 @@ def pieces() -> dict:
     return out
 
 
+def policy(src: str) -> str:
+    """Only this site's own files, and only the scripts that are in src/app.html."""
+    scripts = " ".join(
+        "'sha256-" + base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() + "'"
+        for s in re.findall(r"<script>(.*?)</script>", src, re.S)
+    )
+    return (
+        f"default-src 'none'; script-src {scripts}; style-src 'self' 'unsafe-inline'; font-src 'self'; "
+        "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    )
+
+
 def build() -> str:
     src = SRC.read_text(encoding="utf-8").replace("\r\n", "\n")
     if src.count("__PIECES__") != 1:
@@ -48,6 +63,7 @@ def build() -> str:
         "<!doctype html>\n"
         '<html lang="en">\n<head>\n'
         '<meta charset="utf-8">\n'
+        f'<meta http-equiv="Content-Security-Policy" content="{policy(src)}">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         f'<meta name="description" content="{DESCRIPTION}">\n'
         f'<link rel="icon" href="{FAVICON}">\n'

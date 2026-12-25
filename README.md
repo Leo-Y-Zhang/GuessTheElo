@@ -23,8 +23,9 @@ every game, so you can see whether you read a game better than it does.
 - **A daily five.** The same five games for everyone each day, up to 5,000 points, plus endless
   practice with a streak for guesses within 150 points.
 - **An opponent with a known error.** A gradient-boosted model trained on 52,159 other games from
-  the same month reads only engine and clock figures. On this set it misses by 269 rating points on
-  average, against 546 for always guessing 1,800. The reveal shows who was closer.
+  the same month reads the engine and clock figures, the opening, the length of the game and how it
+  ended. On this set it misses by 269 rating points on average, against 546 for always guessing
+  1,800. The reveal shows who was closer.
 - **Stats that teach.** A calibration plot (do you rate players too high or too low?), your error
   by rating band, and your record against the model. They stay in your browser.
 
@@ -36,10 +37,11 @@ Scoring: `points = 1000 - 2 * max(0, error - 25)`, never below zero.
 |---|---|
 | `index.html` | The whole game: one page, inline CSS and plain JavaScript, no framework, no tracking. Generated from `src/app.html`. |
 | `src/app.html` | The source of the page, including its own move engine (`ENGINE START` to `ENGINE END`). |
+| `fonts/` | The page's fonts, kept here so that the page loads nothing from another server. Its content security policy does not allow it to. |
 | `games.json` | The game set: moves, clocks, engine evaluations, move marks, accuracy and the model's guess. |
-| `tools/build.py` | Builds `index.html`: inlines the piece SVGs and wraps the page in a full HTML document. |
+| `tools/build.py` | Builds `index.html`: inlines the piece SVGs, writes the content security policy and wraps the page in a full HTML document. |
 | `tools/extract.py`, `tools/process.py` | The data pipeline (python-chess, NumPy, scikit-learn): stream a Lichess monthly database file, keep engine-analysed games that record both clocks, compute marks and accuracy with the Lichess win-chance thresholds, train the model on games outside the play set, and pick the set band by band. |
-| `tests/engine.test.mjs` | Replays all 1,302 games with the page's engine and checks every final position against one computed independently with python-chess. |
+| `tests/engine.test.mjs` | Replays all 1,302 games with the page's engine and checks every final position against one computed independently with python-chess. Also checks the printed error of the model, the daily draw, the fields of the data and that the page names no other server. |
 | `tools/review.py` | Screenshots every screen at phone and desktop widths in light and dark themes, and reports console errors and sideways scrolling. |
 
 ## Run it locally
@@ -56,10 +58,11 @@ The page fetches `games.json`, so it needs a local server rather than opening th
 
 - Games: the [Lichess open database](https://database.lichess.org/), released under CC0.
 - Pieces: the cburnett set by Colin M.L. Burnett, under its BSD licence.
+- Fonts: Barlow, Barlow Condensed and IBM Plex Mono, under the SIL Open Font License 1.1.
 
 See `NOTICE` for details.
 
 ## Licence
 
 Proprietary, source-available: you may read and run it, but not reuse it. See `LICENSE`. The
-piece set and the game data keep their own licences, listed in `NOTICE`.
+piece set, the fonts and the game data keep their own licences, listed in `NOTICE`.
