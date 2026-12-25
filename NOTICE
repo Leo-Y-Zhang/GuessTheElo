@@ -37,3 +37,9 @@ own licence.
    Derived from the Lichess open database (https://database.lichess.org/), standard rated games,
    October 2026, which Lichess releases under CC0 (public domain dedication). Player names and
    other identifying fields were dropped during extraction.
+
+3. Fonts
+   Files: fonts/*.woff2.
+   Barlow and Barlow Condensed, copyright 2017 The Barlow Project Authors, and IBM Plex Mono,
+   copyright 2017 IBM Corp. with Reserved Font Name "Plex", as served by Google Fonts. All are
+   under the SIL Open Font License 1.1; the full texts are in fonts/OFL-*.txt.

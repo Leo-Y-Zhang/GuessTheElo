@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yWJYuHOYjeIqtbXBecKrKqPsj3tX4Qk5JbzHddmRTj0=' 'sha256-+FT6fGIx4yW2pPywrCHolg4UCAb112DFgCTXm+mSEFQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Watch a real rated Lichess game move by move with the players' real clocks, then guess their average rating and try to beat the model.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%236E1622'/%3E%3Crect x='5' y='9' width='22' height='14' rx='2' fill='%23B9C2A6'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='10' font-weight='700' text-anchor='middle' fill='%231C2418'%3EELO%3C/text%3E%3C/svg%3E">
 <style>body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Guess the Elo</title>
 <script>try{var s=JSON.parse(localStorage.getItem('gte:v1')||'null');var t=s&&s.v===1&&s.settings&&s.settings.theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 </head>
 <body>
 <style>
@@ -1283,7 +1282,7 @@ function renderAbout() {
         <li>Lichess ratings run higher than FIDE ratings, often by a few hundred points at club level.</li>
       </ul>
       <h2>The model</h2>
-      <p>The model is a machine-learning estimate (gradient-boosted trees) trained on ${fmtInt(m.trainCount)} other games from the same month. It reads only engine and clock figures: accuracy, centipawn loss, error counts, time control and time use. It never saw the games in this set. ${m.modelMAE ? `Its average miss on these games is ${m.modelMAE} rating points, against ${m.baselineMAE} for always guessing 1800.` : ''}</p>
+      <p>The model is a machine-learning estimate (gradient-boosted trees) trained on ${fmtInt(m.trainCount)} other games from the same month. It reads the engine figures (accuracy, centipawn loss, error counts), the time control and time use, the opening, the length of the game and how it ended. It never saw the games in this set. ${m.modelMAE ? `Its average miss on these games is ${m.modelMAE} rating points, against ${m.baselineMAE} for always guessing 1800.` : ''}</p>
       <h2>Assist levels</h2>
       <ul><li><b>Blind</b>: ${LEVEL_DESC.blind}</li><li><b>Standard</b>: ${LEVEL_DESC.standard}</li><li><b>Assisted</b>: ${LEVEL_DESC.assisted}</li></ul>
       <p>Accuracy and move marks are estimates computed from Lichess’s own engine evaluations with the Lichess win-chance thresholds (inaccuracy, mistake and blunder at 5, 10 and 15 percentage points of winning chances lost). Thinking time per move is worked out from the clock record and is approximate.</p>
@@ -1291,7 +1290,7 @@ function renderAbout() {
       <p><code>←</code> <code>→</code> step, <code>Home</code> <code>End</code> first and last move, <code>Space</code> play or pause, <code>F</code> flip, <code>↑</code> <code>↓</code> guess ±25, <code>PgUp</code> <code>PgDn</code> ±100, digits type a guess, <code>Enter</code> lock in, then next game, <code>N</code> next game, <code>Esc</code> skip the reveal.</p>
       <h2>Your data</h2>
       <p>Your guesses and stats stay in this browser only. Nothing is sent anywhere.</p>
-      <p class="muted">Pieces: cburnett set by Colin M.L. Burnett (BSD/GPL licence). Game data: Lichess open database, CC0.</p>
+      <p class="muted">Pieces: cburnett set by Colin M.L. Burnett (BSD/GPL licence). Fonts: Barlow and IBM Plex Mono (SIL Open Font License). Game data: Lichess open database, CC0.</p>
     </div>`;
 }
 

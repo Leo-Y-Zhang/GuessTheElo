@@ -3,7 +3,8 @@
 // Run from the repository root:  node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 
 const src = readFileSync('src/app.html', 'utf8');
 const start = src.indexOf('// ENGINE START');
@@ -47,4 +48,62 @@ test('every game carries the fields the page reads', () => {
     assert.equal(g.mk.length, plies, g.id);
     assert.ok(Number.isFinite(g.model) && Number.isFinite(g.w) && Number.isFinite(g.b), g.id);
   }
+});
+
+test('the printed errors of the model are the ones of these games', () => {
+  const mean = miss => data.games.reduce((t, g) => t + miss(g), 0) / data.games.length;
+  assert.equal(Math.round(mean(g => Math.abs(g.model - (g.w + g.b) / 2))), data.meta.modelMAE);
+  assert.equal(Math.round(mean(g => Math.abs(1800 - (g.w + g.b) / 2))), data.meta.baselineMAE);
+  const readme = readFileSync('README.md', 'utf8').replace(/\s+/g, ' ');
+  assert.ok(readme.includes(`misses by ${data.meta.modelMAE} rating points on average, against ${data.meta.baselineMAE} for`));
+});
+
+test('the page and the README say all that the model reads', () => {
+  const features = readFileSync('tools/process.py', 'utf8').match(/^def features\(.*?^    return f$/ms)[0];
+  const words = { ev: 'the length of the game', base: 'the time control', clk: 'time use', cls: 'the time control', inc: 'the time control', term: 'how it ended', eco: 'the opening' };
+  const read = new Set([...features.matchAll(/g\['(\w+)'\]/g)].map(m => m[1]));
+  assert.deepEqual([...read].filter(k => !words[k]), []);
+  const said = src.match(/<p>The model is a machine-learning estimate.*?<\/p>/)[0];
+  for (const k of read) assert.ok(said.includes(words[k]), 'the page does not say ' + words[k]);
+  const readme = readFileSync('README.md', 'utf8').replace(/\s+/g, ' ');
+  assert.ok(readme.includes('reads the engine and clock figures, the opening, the length of the game and how it ended.'));
+});
+
+test('the five games of 25 December 2026 stay the same five, in this order', () => {
+  assert.deepEqual(ENGINE.dailyIds(data.games.map(g => g.id), '2026-12-25'), ['wvxRqxVa', '7vaEPL1R', 'AD3nTprV', 'lKGmwi7B', 'N7eR3pZV']);
+});
+
+test('the data has no field beyond the known ones, so no names', () => {
+  const only = (object, known) => assert.deepEqual(Object.keys(object).filter(k => !known.split(' ').includes(k)), []);
+  only(data, 'meta games');
+  only(data.meta, 'source month count modelMAE baselineMAE trainCount scanned filters bandStep perBand');
+  for (const g of data.games) {
+    only(g, 'id w b tc cls eco opening result term date san uci clk ev mk acc cnt model');
+    only(g.cnt, 'w b');
+  }
+});
+
+const page = readFileSync('index.html', 'utf8').replaceAll('\r\n', '\n');
+
+test('the page names no other server, except in the link to the game on Lichess', () => {
+  const known = ['<a class="btn" href="https://lichess.org/', "xmlns='http://www.w3.org/2000/svg'"];
+  const files = { 'index.html': known.reduce((t, k) => t.replaceAll(k, ''), page), 'fonts/fonts.css': '' };
+  assert.ok(page.includes('<link rel="stylesheet" href="fonts/fonts.css">'));
+  files['fonts/fonts.css'] = readFileSync('fonts/fonts.css', 'utf8');
+  for (const [name, text] of Object.entries(files)) {
+    assert.deepEqual(text.match(/(\b(https?|wss?):|["'`(=]\s*)\/\/[\w$][^\s"'`)]*/g) || [], [], name);
+  }
+  for (const [, file] of files['fonts/fonts.css'].matchAll(/url\((.*?)\)/g)) assert.ok(existsSync('fonts/' + file), file);
+});
+
+test('the content security policy allows only this site and the scripts of the page', () => {
+  const policies = [...page.matchAll(/<meta http-equiv="Content-Security-Policy" content="(.*?)">/g)];
+  assert.equal(policies.length, 1);
+  assert.ok(policies[0].index < page.search(/<(link|script|style)/), 'the policy must stand before anything it rules');
+  const hashes = [...page.matchAll(/<script>(.*?)<\/script>/gs)]
+    .map(([, s]) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`);
+  assert.deepEqual(policies[0][1].split('; '), [
+    "default-src 'none'", 'script-src ' + hashes.join(' '), "style-src 'self' 'unsafe-inline'", "font-src 'self'",
+    "img-src 'self' data:", "connect-src 'self'", "base-uri 'none'", "form-action 'none'",
+  ]);
 });
