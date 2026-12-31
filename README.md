@@ -27,7 +27,8 @@ every game, so you can see whether you read a game better than it does.
   opening, the length of the game and how it ended. On this set it misses by 286 rating points on
   average, against 546 for always guessing 1,800. The reveal shows who was closer. (Until
   31 December 2026 the figure was 269. That model had also learned from other games of the same
-  players, so part of it was knowing them.)
+  players. Nearly all of the rise is at 2,200 and above, where leaving those players out leaves 38 %
+  fewer games to learn from; knowing the players was worth only a point or two.)
 - **A result that you can make again.** The set, every guess of the model and its error come out of
   the public Lichess file byte for byte; a job on GitHub does it whenever the data or its programs
   change.

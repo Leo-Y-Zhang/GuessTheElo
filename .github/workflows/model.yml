@@ -2,8 +2,11 @@ name: model
 # Makes the game set and the model again from the public Lichess file, with fixed versions.
 # Red when one byte of games.json is not what the programs make: a game, a guess of the model or its error.
 on:
+  push:
+    branches: [main]
+    paths: &inputs [games.json, tools/extract.py, tools/process.py, tools/requirements.txt, .github/workflows/model.yml]
   pull_request:
-    paths: [games.json, tools/extract.py, tools/process.py, tools/requirements.txt, .github/workflows/model.yml]
+    paths: *inputs
   workflow_dispatch:
 permissions:
   contents: read
