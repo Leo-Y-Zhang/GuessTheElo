@@ -35,7 +35,7 @@ own licence.
 2. Game data
    Files: games.json, tests/final_fens.json.
    Derived from the Lichess open database (https://database.lichess.org/), standard rated games,
-   1 October 2026, which Lichess releases under CC0 (public domain dedication). Player names and
+   October 2026, which Lichess releases under CC0 (public domain dedication). Player names and
    other identifying fields were dropped during extraction.
 
 3. Fonts

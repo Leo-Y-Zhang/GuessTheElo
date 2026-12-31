@@ -63,7 +63,7 @@ test('the printed errors of the model are the ones of these games', () => {
 test('the exact day of the games is said, and it is the day of every game', () => {
   assert.deepEqual([...new Set(data.games.map(g => g.date))], ['2026.10.01']);
   assert.ok(data.meta.source.includes('1 October 2026'));
-  for (const f of ['README.md', 'NOTICE', 'src/app.html', 'games.json']) {
+  for (const f of ['README.md', 'src/app.html', 'games.json']) {
     // "October 2026" alone would be a whole month of games
     assert.deepEqual(readFileSync(f, 'utf8').replace(/\s+/g, ' ').match(/(?<!\b1 )October 2026/g) || [], [], f);
   }

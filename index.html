@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yWJYuHOYjeIqtbXBecKrKqPsj3tX4Qk5JbzHddmRTj0=' 'sha256-3O2hWugiRUEctENk5IHoiT4LgI0Am8VPuWq2ll+fyOE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yWJYuHOYjeIqtbXBecKrKqPsj3tX4Qk5JbzHddmRTj0=' 'sha256-GTSzFh22l5XhP3OjKUyg/jcMkv3VeiVL2txhSYzt01k='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Watch a real rated Lichess game move by move with the players' real clocks, then guess their average rating and try to beat the model.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%236E1622'/%3E%3Crect x='5' y='9' width='22' height='14' rx='2' fill='%23B9C2A6'/%3E%3Ctext x='16' y='20.5' font-family='monospace' font-size='10' font-weight='700' text-anchor='middle' fill='%231C2418'%3EELO%3C/text%3E%3C/svg%3E">
@@ -1282,7 +1282,7 @@ function renderAbout() {
         <li>Lichess ratings run higher than FIDE ratings, often by a few hundred points at club level.</li>
       </ul>
       <h2>The model</h2>
-      <p>The model is a machine-learning estimate (gradient-boosted trees) trained on ${fmtInt(m.trainCount)} other games from the same day. It reads the engine figures (accuracy, centipawn loss, error counts), the time control and time use, the opening, the length of the game and how it ended. It never saw the games in this set, nor any other game of their players. ${m.modelMAE ? `Its average miss on these games is ${m.modelMAE} rating points, against ${m.baselineMAE} for always guessing 1800. Until 31 December 2026 the figure here was 269: that model had also learned from other games of the same players.` : ''}</p>
+      <p>The model is a machine-learning estimate (gradient-boosted trees) trained on ${fmtInt(m.trainCount)} other games from the same day. It reads the engine figures (accuracy, centipawn loss, error counts), the time control and time use, the opening, the length of the game and how it ended. It never saw the games in this set, nor any other game of their players. ${m.modelMAE ? `Its average miss on these games is ${m.modelMAE} rating points, against ${m.baselineMAE} for always guessing 1800. Until 31 December 2026 the figure here was 269: that model had also learned from other games of the same players, and so from more games of strong players.` : ''}</p>
       <h2>Assist levels</h2>
       <ul><li><b>Blind</b>: ${LEVEL_DESC.blind}</li><li><b>Standard</b>: ${LEVEL_DESC.standard}</li><li><b>Assisted</b>: ${LEVEL_DESC.assisted}</li></ul>
       <p>Accuracy and move marks are estimates computed from Lichess’s own engine evaluations with the Lichess win-chance thresholds (inaccuracy, mistake and blunder at 5, 10 and 15 percentage points of winning chances lost). Thinking time per move is worked out from the clock record and is approximate.</p>
