@@ -1,0 +1,11 @@
+# The versions that made games.json, with everything they pull in. Python 3.14.
+# Another version may cut the trees elsewhere: then the model job is red and games.json has to be made again.
+chess==2.1.0
+cloudpickle==3.1.3
+joblib==1.6.0
+narwhals==2.31.0
+numpy==2.6.0
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0
+zstandard==0.25.0

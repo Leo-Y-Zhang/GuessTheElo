@@ -1,11 +1,13 @@
-"""candidates.jsonl -> games.json (play set) with marks, Lichess-style accuracy, and an
-out-of-sample model estimate of the average rating trained on the disjoint remainder."""
-import json, math, random, statistics, sys, collections
-import numpy as np
-from sklearn.ensemble import HistGradientBoostingRegressor
+"""candidates.jsonl -> games.json (play set) with marks, Lichess-style accuracy, and the guess of
+a model that was trained on other games of other players.
 
-SRC, OUT = sys.argv[1], sys.argv[2]
-PER_BAND = int(sys.argv[3]) if len(sys.argv) > 3 else 60
+  python tools/process.py candidates.jsonl games.json GAMES
+
+GAMES is the number that tools/extract.py read. .github/workflows/model.yml has the whole recipe.
+"""
+import calendar, collections, json, math, random, statistics, sys
+
+PER_BAND = 60
 LO, HI, STEP = 600, 3000, 100
 random.seed(20261101)
 
@@ -112,9 +114,19 @@ def band(r):
     return (r - LO) // STEP
 
 
+def training(rows, play):
+    """The games that the model may learn from: none with a player who is in the play set, and so none of the set."""
+    players = {p for g in play for p in g['who']}
+    return [g for g in rows if players.isdisjoint(g['who']) and abs(g['w'] - g['b']) <= 300 and LO <= g['avg'] < HI]
+
+
 def main():
+    import numpy as np
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    SRC, OUT, GAMES = sys.argv[1], sys.argv[2], int(sys.argv[3])
     rows = [json.loads(l) for l in open(SRC, encoding='utf-8')]
     print('candidates', len(rows))
+    (year, month, day), = {tuple(g['date'].split('.')) for g in rows}   # the page names one day: two days stop it here
     for g in rows:
         g['avg'] = (g['w'] + g['b']) / 2
         marks, acc, cnt, losses = analyse(g)
@@ -141,10 +153,9 @@ def main():
         play.extend(pick)
         print(f"band {LO + bnd * STEP}-{LO + bnd * STEP + 99}: pool {len(pool):5d} picked {len(pick):3d} "
               f"{collections.Counter(g['cls'] for g in pick)}")
-    play_ids = {g['id'] for g in play}
 
-    # model: train on everything not in the play set, weighted toward a flat rating prior
-    train = [g for g in rows if g['id'] not in play_ids and abs(g['w'] - g['b']) <= 300 and LO <= g['avg'] < HI]
+    # model: weighted toward a flat rating prior
+    train = training(rows, play)
     tb = collections.Counter(band(int(g['avg'])) for g in train)
     X = np.array([g['_f'] for g in train], dtype=float)
     y = np.array([g['avg'] for g in train])
@@ -171,9 +182,9 @@ def main():
     keep = ['id', 'w', 'b', 'tc', 'cls', 'eco', 'opening', 'result', 'term', 'date', 'san', 'uci', 'clk', 'ev', 'mk', 'acc', 'cnt', 'model']
     out = {
         'meta': {
-            'source': 'Lichess open database, standard rated games, October 2026 (CC0)',
-            'month': '2026-10', 'count': len(play), 'modelMAE': round(mae), 'baselineMAE': round(base_mae),
-            'trainCount': len(train), 'scanned': None,
+            'source': f'Lichess open database, standard rated games, {int(day)} {calendar.month_name[int(month)]} {year} (CC0)',
+            'month': f'{year}-{month}', 'count': len(play), 'modelMAE': round(mae), 'baselineMAE': round(base_mae),
+            'trainCount': len(train), 'scanned': GAMES,
             'filters': 'blitz/rapid/classical; engine-analysed with clocks; both players within 150 points; '
                        'rating change under 26 (established ratings); 20-80 moves; normal finish or time-out; no bots',
             'bandStep': STEP, 'perBand': PER_BAND,
