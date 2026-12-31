@@ -1,10 +1,16 @@
-"""Stream a truncated Lichess monthly .pgn.zst and keep games that carry %eval and %clk
-on every move. Writes candidates.jsonl (one compact game per line, no player names)."""
-import io, json, math, re, sys
+"""Read the first GAMES games of a Lichess monthly .pgn.zst and keep those that carry %eval
+and %clk on every move. Writes candidates.jsonl, one compact game per line. A player is a
+number there (first seen = 0), never a name: process.py only has to know who is the same.
+
+  python tools/extract.py SRC candidates.jsonl GAMES
+
+SRC is a file or the address of one. An address is read as a stream and only as far as needed.
+"""
+import io, json, re, sys, urllib.request
 import zstandard as zstd
 import chess
 
-SRC, OUT = sys.argv[1], sys.argv[2]
+SRC, OUT, GAMES = sys.argv[1], sys.argv[2], int(sys.argv[3])
 
 HDR = re.compile(r'^\[(\w+) "(.*)"\]$')
 TOK_COMMENT = re.compile(r'\{([^}]*)\}')
@@ -70,11 +76,15 @@ def tokens(movetext):
 def main():
     dctx = zstd.ZstdDecompressor()
     kept = seen = 0
-    with open(SRC, 'rb') as fh, open(OUT, 'w', encoding='utf-8') as out:
+    number = {}
+    with (urllib.request.urlopen(SRC, timeout=60) if SRC.startswith('https://') else open(SRC, 'rb')) as fh, \
+            open(OUT, 'w', encoding='utf-8') as out:
         reader = dctx.stream_reader(fh, read_across_frames=True)
         text = io.TextIOWrapper(reader, encoding='utf-8', errors='replace')
         try:
             for hdr, mt in games(text):
+                if seen == GAMES:
+                    break
                 seen += 1
                 if '%eval' not in mt or '%clk' not in mt:
                     continue
@@ -143,7 +153,8 @@ def main():
                     how = 'resign'
                 site = hdr.get('Site', '')
                 gid = site.rsplit('/', 1)[-1]
-                rec = dict(id=gid, w=w, b=b, wd=wd, bd=bd, tc=tc, base=base, inc=inc, cls=cls,
+                who = [number.setdefault(hdr[c].lower(), len(number)) for c in ('White', 'Black')]
+                rec = dict(id=gid, who=who, w=w, b=b, wd=wd, bd=bd, tc=tc, base=base, inc=inc, cls=cls,
                            eco=hdr.get('ECO', ''), opening=hdr.get('Opening', ''), result=res,
                            term=how, date=hdr.get('UTCDate', ''), san=' '.join(san), uci=' '.join(uci),
                            clk=clk, ev=ev)
@@ -151,9 +162,11 @@ def main():
                 kept += 1
                 if kept % 2000 == 0:
                     print('kept', kept, 'seen', seen, flush=True)
-        except (zstd.ZstdError, EOFError, ValueError) as e:
-            print('stream ended:', type(e).__name__, str(e)[:80])
+        except zstd.ZstdError as e:      # a file that was cut off
+            print('stream ended:', str(e)[:80])
     print('DONE kept', kept, 'of', seen)
+    if seen < GAMES:
+        raise SystemExit(f'only {seen} games, not {GAMES}')
 
 
 if __name__ == '__main__':
