@@ -658,9 +658,9 @@ function renderHome() {
   $('hp-desc').textContent = LEVEL_DESC[lvl];
   $('hp-streak').textContent = 'Streak ' + store.practice.streak + ' · Best ' + store.practice.best;
   const avgs = GAMES.map(g => (g.w + g.b) / 2);
-  $('home-foot').textContent = `${fmtInt(GAMES.length)} rated games from ${monthName(DATA.meta.month)}, average ratings ${fmtInt(Math.floor(Math.min(...avgs) / 100) * 100)} to ${fmtInt(Math.ceil(Math.max(...avgs) / 100) * 100)}, spread evenly. A streak counts guesses within 150 points.`;
+  $('home-foot').textContent = `${fmtInt(GAMES.length)} rated games from ${dayName(GAMES[0].date)}, average ratings ${fmtInt(Math.floor(Math.min(...avgs) / 100) * 100)} to ${fmtInt(Math.ceil(Math.max(...avgs) / 100) * 100)}, spread evenly. A streak counts guesses within 150 points.`;
 }
-function monthName(m) { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+function dayName(date) { const [y, m, d] = date.split('.').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
 $('hp-start').addEventListener('click', () => { session = { you: 0, model: 0 }; startPractice(); });
 
 /* ---------- starting rounds ---------- */
@@ -1260,7 +1260,7 @@ function renderAbout() {
   $('about').innerHTML = `
     <div><div class="eyebrow">How it works</div><h1>About</h1></div>
     <div class="prose">
-      <p>Every game here is a real rated game played on Lichess in ${monthName(m.month)}. You watch it, then guess the average of the two players’ ratings. Names are never shown.</p>
+      <p>Every game here is a real rated game played on Lichess on ${dayName(GAMES[0].date)}. You watch it, then guess the average of the two players’ ratings. Names are never shown.</p>
       <h2>Scoring</h2>
       <p><code>points = 1000 - 2 × max(0, error - 25)</code>, never below zero. A guess within 25 is a bullseye worth the full 1,000. Every point of error past that costs two, so a guess 525 off scores nothing. A daily is five rounds, up to 5,000 points. In practice, a streak counts guesses within 150.</p>
       <h2>The games</h2>
@@ -1271,7 +1271,7 @@ function renderAbout() {
         <li>Lichess ratings run higher than FIDE ratings, often by a few hundred points at club level.</li>
       </ul>
       <h2>The model</h2>
-      <p>The model is a machine-learning estimate (gradient-boosted trees) trained on ${fmtInt(m.trainCount)} other games from the same month. It reads the engine figures (accuracy, centipawn loss, error counts), the time control and time use, the opening, the length of the game and how it ended. It never saw the games in this set. ${m.modelMAE ? `Its average miss on these games is ${m.modelMAE} rating points, against ${m.baselineMAE} for always guessing 1800.` : ''}</p>
+      <p>The model is a machine-learning estimate (gradient-boosted trees) trained on ${fmtInt(m.trainCount)} other games from the same day. It reads the engine figures (accuracy, centipawn loss, error counts), the time control and time use, the opening, the length of the game and how it ended. It never saw the games in this set, nor any other game of their players. ${m.modelMAE ? `Its average miss on these games is ${m.modelMAE} rating points, against ${m.baselineMAE} for always guessing 1800. Until 31 December 2026 the figure here was 269: that model had also learned from other games of the same players, and so from more games of strong players.` : ''}</p>
       <h2>Assist levels</h2>
       <ul><li><b>Blind</b>: ${LEVEL_DESC.blind}</li><li><b>Standard</b>: ${LEVEL_DESC.standard}</li><li><b>Assisted</b>: ${LEVEL_DESC.assisted}</li></ul>
       <p>Accuracy and move marks are estimates computed from Lichess’s own engine evaluations with the Lichess win-chance thresholds (inaccuracy, mistake and blunder at 5, 10 and 15 percentage points of winning chances lost). Thinking time per move is worked out from the clock record and is approximate.</p>

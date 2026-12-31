@@ -54,8 +54,27 @@ test('the printed errors of the model are the ones of these games', () => {
   const mean = miss => data.games.reduce((t, g) => t + miss(g), 0) / data.games.length;
   assert.equal(Math.round(mean(g => Math.abs(g.model - (g.w + g.b) / 2))), data.meta.modelMAE);
   assert.equal(Math.round(mean(g => Math.abs(1800 - (g.w + g.b) / 2))), data.meta.baselineMAE);
-  const readme = readFileSync('README.md', 'utf8').replace(/\s+/g, ' ');
+  const [readme, principles] = ['README.md', 'PRINCIPLES.md'].map(f => readFileSync(f, 'utf8').replace(/\s+/g, ' '));
   assert.ok(readme.includes(`misses by ${data.meta.modelMAE} rating points on average, against ${data.meta.baselineMAE} for`));
+  assert.ok(principles.includes(`the page prints it: ${data.meta.modelMAE} points on these games.`));
+  assert.ok(readme.includes(`trained on ${data.meta.trainCount.toLocaleString('en-GB')} other games`));
+});
+
+test('the exact day of the games is said, and it is the day of every game', () => {
+  assert.deepEqual([...new Set(data.games.map(g => g.date))], ['2026.10.01']);
+  assert.ok(data.meta.source.includes('1 October 2026'));
+  for (const f of ['README.md', 'src/app.html', 'games.json']) {
+    // "October 2026" alone would be a whole month of games
+    assert.deepEqual(readFileSync(f, 'utf8').replace(/\s+/g, ' ').match(/(?<!\b1 )October 2026/g) || [], [], f);
+  }
+  const dayName = new Function(src.match(/^function dayName.*$/m)[0] + '; return dayName;')();
+  assert.equal(dayName(data.games[0].date), '1 October 2026');
+});
+
+test('the page and the README say that the model never saw the players of these games', () => {
+  const said = src.match(/<p>The model is a machine-learning estimate.*?<\/p>/)[0];
+  assert.ok(said.includes('It never saw the games in this set, nor any other game of their players.'));
+  assert.ok(readFileSync('README.md', 'utf8').replace(/\s+/g, ' ').includes('none of them by a player of the set'));
 });
 
 test('the page and the README say all that the model reads', () => {

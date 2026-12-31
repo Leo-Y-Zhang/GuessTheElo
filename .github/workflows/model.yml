@@ -1,0 +1,36 @@
+name: model
+# Makes the game set and the model again from the public Lichess file, with fixed versions.
+# Red when one byte of games.json is not what the programs make: a game, a guess of the model or its error.
+on:
+  push:
+    branches: [main]
+    paths: &inputs [games.json, tools/extract.py, tools/process.py, tools/requirements.txt, .github/workflows/model.yml]
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: |
+          pip install --no-deps --only-binary=:all: -r tools/requirements.txt
+          pip check
+      - name: Read the first 773,004 games of the month, all of them played on 1 October 2026
+        run: python tools/extract.py https://database.lichess.org/standard/lichess_db_standard_rated_2026-10.pgn.zst candidates.jsonl 773004
+      - name: Pick the set and train the model on games of other players
+        run: python tools/process.py candidates.jsonl new.json 773004
+      - name: It must be games.json, byte for byte
+        run: cmp games.json new.json
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: new-games
+          path: new.json
+          retention-days: 2

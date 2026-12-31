@@ -14,6 +14,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Engine replays every game to its reference position
         run: node --test tests/engine.test.mjs
+      - name: No player of the set is in a training game
+        run: python3 -m unittest discover -s tests
       - name: index.html is up to date with src/app.html
         run: |
           python3 tools/build.py
