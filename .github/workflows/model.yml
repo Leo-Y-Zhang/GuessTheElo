@@ -16,7 +16,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
-      - run: pip install --no-deps --only-binary :all: -r tools/requirements.txt && pip check
+      - run: |
+          pip install --no-deps --only-binary=:all: -r tools/requirements.txt
+          pip check
       - name: Read the first 773,004 games of the month, all of them played on 1 October 2026
         run: python tools/extract.py https://database.lichess.org/standard/lichess_db_standard_rated_2026-10.pgn.zst candidates.jsonl 773004
       - name: Pick the set and train the model on games of other players
